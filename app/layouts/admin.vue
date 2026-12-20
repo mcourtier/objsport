@@ -48,16 +48,28 @@
       </template>
 
       <template #footer="{ collapsed }">
-        <UButton
-          :icon="collapsed ? 'material-symbols:arrow-back' : undefined"
-          :label="collapsed ? undefined : 'Retour au site'"
-          to="/"
-          color="neutral"
-          variant="ghost"
-          size="lg"
-          block
-          :square="collapsed"
-        />
+        <div class="flex flex-col gap-1">
+          <UButton
+            :icon="collapsed ? 'material-symbols:logout' : undefined"
+            :label="collapsed ? undefined : 'Déconnexion'"
+            color="neutral"
+            variant="ghost"
+            size="lg"
+            block
+            :square="collapsed"
+            @click="logout"
+          />
+          <UButton
+            :icon="collapsed ? 'material-symbols:arrow-back' : undefined"
+            :label="collapsed ? undefined : 'Retour au site'"
+            to="/"
+            color="neutral"
+            variant="ghost"
+            size="lg"
+            block
+            :square="collapsed"
+          />
+        </div>
       </template>
     </UDashboardSidebar>
 
@@ -69,6 +81,11 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 
 const route = useRoute()
+
+async function logout() {
+  await $fetch('/api/admin/logout', { method: 'POST' })
+  await navigateTo('/admin/login')
+}
 
 const items = computed<NavigationMenuItem[][]>(() => [
   [

@@ -3,15 +3,21 @@ import type { Station } from './station'
 export interface TeamMember {
   id: string
   name: string
+  slug: string
   role: string
   region: string
   stationId: string
   biography: string
-  /** Public URL (Supabase Storage) or empty string. */
   photo: string
+  email: string
+  phone: string
+  excerpt: string
+  title: string
+  description: string
+  sortOrder: number
 }
 
-export type TeamMemberInput = Omit<TeamMember, 'id'>
+export type TeamMemberInput = Omit<TeamMember, 'id' | 'sortOrder'>
 export type StationInput = Omit<Station, 'id'>
 
 export interface AdminState {

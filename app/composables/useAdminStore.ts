@@ -1,5 +1,3 @@
-import { stationsPageContent } from '~/data/stationsPage'
-import { adminSeedMembers } from '~/data/adminSeed'
 import type {
   AdminState,
   StationInput,
@@ -8,58 +6,18 @@ import type {
 } from '~/types/admin'
 import type { Station } from '~/types/station'
 
-const STORAGE_KEY = 'objsport-admin-v3'
-
-function createId(prefix: string) {
-  return `${prefix}-${crypto.randomUUID().slice(0, 8)}`
-}
-
-function slugify(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-}
-
-function defaultState(): AdminState {
-  return {
-    stations: structuredClone(stationsPageContent.stations),
-    members: structuredClone(adminSeedMembers),
-  }
-}
-
-function persist(state: AdminState) {
-  if (!import.meta.client) return
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-}
-
 export function useAdminStore() {
-  const state = useState<AdminState>('admin-store', defaultState)
-  const hydrated = useState('admin-store-hydrated', () => false)
+  const state = useState<AdminState>('admin-store', () => ({
+    stations: [],
+    members: [],
+  }))
+  const loaded = useState('admin-store-loaded', () => false)
 
-  function hydrate() {
-    if (!import.meta.client || hydrated.value) return
-    hydrated.value = true
-
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (!raw) return
-      const parsed = JSON.parse(raw) as AdminState
-      if (Array.isArray(parsed.stations) && Array.isArray(parsed.members)) {
-        state.value = {
-          stations: parsed.stations,
-          members: parsed.members.map((member) => ({
-            ...member,
-            biography: member.biography ?? '',
-            photo: member.photo ?? '',
-          })),
-        }
-      }
-    } catch {
-      // Ignore invalid storage and keep seed data.
-    }
+  async function hydrate() {
+    if (!import.meta.client) return
+    const catalog = await $fetch<AdminState>('/api/admin/catalog')
+    state.value = catalog
+    loaded.value = true
   }
 
   function stationById(id: string) {
@@ -70,67 +28,61 @@ export function useAdminStore() {
     return stationById(id)?.name ?? '—'
   }
 
-  function addMember(input: TeamMemberInput) {
-    const member: TeamMember = { id: createId('member'), ...input }
+  async function addMember(input: TeamMemberInput) {
+    const member = await $fetch<TeamMember>('/api/admin/members', {
+      method: 'POST',
+      body: input,
+    })
     state.value.members = [...state.value.members, member]
-    persist(state.value)
     return member
   }
 
-  function updateMember(id: string, input: TeamMemberInput) {
-    state.value.members = state.value.members.map((member) =>
-      member.id === id ? { ...member, ...input } : member,
+  async function updateMember(id: string, input: TeamMemberInput) {
+    const member = await $fetch<TeamMember>(`/api/admin/members/${id}`, {
+      method: 'PUT',
+      body: input,
+    })
+    state.value.members = state.value.members.map((item) =>
+      item.id === id ? member : item,
     )
-    persist(state.value)
   }
 
-  function removeMember(id: string) {
+  async function removeMember(id: string) {
+    await $fetch(`/api/admin/members/${id}`, { method: 'DELETE' })
     state.value.members = state.value.members.filter(
       (member) => member.id !== id,
     )
-    persist(state.value)
   }
 
-  function addStation(input: StationInput) {
-    const baseId = slugify(input.name) || createId('station')
-    const id = state.value.stations.some((station) => station.id === baseId)
-      ? createId(baseId)
-      : baseId
-    const station: Station = { id, ...input }
+  async function addStation(input: StationInput) {
+    const station = await $fetch<Station>('/api/admin/stations', {
+      method: 'POST',
+      body: input,
+    })
     state.value.stations = [...state.value.stations, station]
-    persist(state.value)
     return station
   }
 
-  function updateStation(id: string, input: StationInput) {
-    state.value.stations = state.value.stations.map((station) =>
-      station.id === id ? { ...station, ...input } : station,
+  async function updateStation(id: string, input: StationInput) {
+    const station = await $fetch<Station>(`/api/admin/stations/${id}`, {
+      method: 'PUT',
+      body: input,
+    })
+    state.value.stations = state.value.stations.map((item) =>
+      item.id === id ? station : item,
     )
-    persist(state.value)
   }
 
-  function removeStation(id: string) {
-    const linked = state.value.members.filter(
-      (member) => member.stationId === id,
-    ).length
-    if (linked > 0) {
-      throw new Error(
-        `Impossible de supprimer : ${linked} membre(s) sont associés à cette station.`,
-      )
-    }
+  async function removeStation(id: string) {
+    await $fetch(`/api/admin/stations/${id}`, { method: 'DELETE' })
     state.value.stations = state.value.stations.filter(
       (station) => station.id !== id,
     )
-    persist(state.value)
-  }
-
-  function reset() {
-    state.value = defaultState()
-    persist(state.value)
   }
 
   return {
     state,
+    loaded,
     stations: computed(() => state.value.stations),
     members: computed(() => state.value.members),
     hydrate,
@@ -142,6 +94,5 @@ export function useAdminStore() {
     addStation,
     updateStation,
     removeStation,
-    reset,
   }
 }

@@ -128,6 +128,14 @@
                         class="w-full"
                       />
                     </UFormField>
+
+                    <UFormField name="slug" label="Slug" size="xl">
+                      <UInput
+                        v-model="form.slug"
+                        placeholder="prenom-nom"
+                        class="w-full"
+                      />
+                    </UFormField>
                   </div>
 
                   <div class="space-y-4">
@@ -148,8 +156,33 @@
                         class="w-full"
                       />
                     </UFormField>
+
+                    <UFormField name="email" label="E-mail" size="xl">
+                      <UInput
+                        v-model="form.email"
+                        type="email"
+                        placeholder="contact@objsport.fr"
+                        class="w-full"
+                      />
+                    </UFormField>
+
+                    <UFormField name="phone" label="Téléphone" size="xl">
+                      <UInput
+                        v-model="form.phone"
+                        placeholder="06 00 00 00 00"
+                        class="w-full"
+                      />
+                    </UFormField>
                   </div>
                 </div>
+
+                <UFormField name="excerpt" label="Accroche" size="xl">
+                  <UInput
+                    v-model="form.excerpt"
+                    placeholder="Courte présentation"
+                    class="w-full"
+                  />
+                </UFormField>
 
                 <UFormField
                   name="biography"
@@ -244,7 +277,9 @@ const {
   removeMember,
 } = useAdminStore()
 
-onMounted(() => hydrate())
+onMounted(() => {
+  void hydrate()
+})
 
 const search = ref('')
 const formOpen = ref(false)
@@ -256,20 +291,32 @@ const photoUploading = ref(false)
 
 const schema = z.object({
   name: z.string().min(1, 'Le nom est requis'),
+  slug: z.string().default(''),
   role: z.string().min(1, 'Le rôle est requis'),
   biography: z.string().default(''),
+  excerpt: z.string().default(''),
+  email: z.string().default(''),
+  phone: z.string().default(''),
   region: z.string().min(1, 'La région est requise'),
   stationId: z.string().min(1, 'La station est requise'),
   photo: z.string().default(''),
+  title: z.string().default(''),
+  description: z.string().default(''),
 })
 
 const form = reactive<Partial<TeamMemberInput>>({
   name: '',
+  slug: '',
   role: '',
   biography: '',
+  excerpt: '',
+  email: '',
+  phone: '',
   region: undefined,
   stationId: undefined,
   photo: '',
+  title: '',
+  description: '',
 })
 
 const regionItems: string[] = [...FRENCH_REGIONS]
@@ -365,11 +412,17 @@ const columns: TableColumn<TeamMember>[] = [
 
 function resetForm() {
   form.name = ''
+  form.slug = ''
   form.role = ''
   form.biography = ''
+  form.excerpt = ''
+  form.email = ''
+  form.phone = ''
   form.region = undefined
   form.stationId = stations.value[0]?.id
   form.photo = ''
+  form.title = ''
+  form.description = ''
   photoFile.value = null
 }
 
@@ -390,11 +443,17 @@ function openCreate() {
 function openEdit(member: TeamMember) {
   editing.value = member
   form.name = member.name
+  form.slug = member.slug
   form.role = member.role
   form.biography = member.biography ?? ''
+  form.excerpt = member.excerpt ?? ''
+  form.email = member.email ?? ''
+  form.phone = member.phone ?? ''
   form.region = member.region
   form.stationId = member.stationId
   form.photo = member.photo ?? ''
+  form.title = member.title ?? ''
+  form.description = member.description ?? ''
   photoFile.value = null
   formOpen.value = true
 }
@@ -451,20 +510,39 @@ function clearPhoto() {
   photoFile.value = null
 }
 
-function onSubmit(event: FormSubmitEvent<TeamMemberInput>) {
+async function onSubmit(event: FormSubmitEvent<TeamMemberInput>) {
   const data: TeamMemberInput = {
     ...event.data,
     biography: event.data.biography ?? '',
+    excerpt: event.data.excerpt ?? '',
+    email: event.data.email ?? '',
+    phone: event.data.phone ?? '',
+    slug: event.data.slug ?? '',
+    title: event.data.title ?? '',
+    description: event.data.description ?? '',
     photo: form.photo ?? '',
   }
-  if (editing.value) {
-    updateMember(editing.value.id, data)
-    toast.add({ title: 'Membre mis à jour', color: 'success' })
-  } else {
-    addMember(data)
-    toast.add({ title: 'Membre créé', color: 'success' })
+
+  try {
+    if (editing.value) {
+      await updateMember(editing.value.id, data)
+      toast.add({ title: 'Membre mis à jour', color: 'success' })
+    } else {
+      await addMember(data)
+      toast.add({ title: 'Membre créé', color: 'success' })
+    }
+    formOpen.value = false
+  } catch (error: unknown) {
+    const fetchError = error as { data?: { statusMessage?: string }; statusMessage?: string }
+    toast.add({
+      title: 'Enregistrement impossible',
+      description:
+        fetchError.data?.statusMessage ||
+        fetchError.statusMessage ||
+        'Une erreur est survenue.',
+      color: 'error',
+    })
   }
-  formOpen.value = false
 }
 
 function askDelete(member: TeamMember) {
@@ -472,11 +550,23 @@ function askDelete(member: TeamMember) {
   deleteOpen.value = true
 }
 
-function confirmDelete() {
+async function confirmDelete() {
   if (!pendingDelete.value) return
-  removeMember(pendingDelete.value.id)
-  toast.add({ title: 'Membre supprimé', color: 'success' })
-  deleteOpen.value = false
-  pendingDelete.value = null
+  try {
+    await removeMember(pendingDelete.value.id)
+    toast.add({ title: 'Membre supprimé', color: 'success' })
+    deleteOpen.value = false
+    pendingDelete.value = null
+  } catch (error: unknown) {
+    const fetchError = error as { data?: { statusMessage?: string }; statusMessage?: string }
+    toast.add({
+      title: 'Suppression impossible',
+      description:
+        fetchError.data?.statusMessage ||
+        fetchError.statusMessage ||
+        'Une erreur est survenue.',
+      color: 'error',
+    })
+  }
 }
 </script>

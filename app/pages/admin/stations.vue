@@ -173,7 +173,9 @@ const {
   removeStation,
 } = useAdminStore()
 
-onMounted(() => hydrate())
+onMounted(() => {
+  void hydrate()
+})
 
 const search = ref('')
 const formOpen = ref(false)
@@ -280,15 +282,30 @@ function openEdit(station: Station) {
   formOpen.value = true
 }
 
-function onSubmit(event: FormSubmitEvent<StationInput>) {
-  if (editing.value) {
-    updateStation(editing.value.id, event.data)
-    toast.add({ title: 'Station mise à jour', color: 'success' })
-  } else {
-    addStation(event.data)
-    toast.add({ title: 'Station créée', color: 'success' })
+async function onSubmit(event: FormSubmitEvent<StationInput>) {
+  try {
+    if (editing.value) {
+      await updateStation(editing.value.id, event.data)
+      toast.add({ title: 'Station mise à jour', color: 'success' })
+    } else {
+      await addStation(event.data)
+      toast.add({ title: 'Station créée', color: 'success' })
+    }
+    formOpen.value = false
+  } catch (error: unknown) {
+    const fetchError = error as {
+      data?: { statusMessage?: string }
+      statusMessage?: string
+    }
+    toast.add({
+      title: 'Enregistrement impossible',
+      description:
+        fetchError.data?.statusMessage ||
+        fetchError.statusMessage ||
+        'Une erreur est survenue.',
+      color: 'error',
+    })
   }
-  formOpen.value = false
 }
 
 function askDelete(station: Station) {
@@ -296,18 +313,24 @@ function askDelete(station: Station) {
   deleteOpen.value = true
 }
 
-function confirmDelete() {
+async function confirmDelete() {
   if (!pendingDelete.value) return
   try {
-    removeStation(pendingDelete.value.id)
+    await removeStation(pendingDelete.value.id)
     toast.add({ title: 'Station supprimée', color: 'success' })
     deleteOpen.value = false
     pendingDelete.value = null
-  } catch (error) {
+  } catch (error: unknown) {
+    const fetchError = error as {
+      data?: { statusMessage?: string }
+      statusMessage?: string
+    }
     toast.add({
       title: 'Suppression impossible',
       description:
-        error instanceof Error ? error.message : 'Une erreur est survenue.',
+        fetchError.data?.statusMessage ||
+        fetchError.statusMessage ||
+        'Une erreur est survenue.',
       color: 'error',
     })
   }
