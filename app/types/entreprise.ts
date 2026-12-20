@@ -7,6 +7,7 @@ export interface EntrepriseService {
   icon: EntrepriseServiceIcon
   subtitle: string
   description: string
+  to: string
 }
 
 export type EntrepriseBenefitIcon =

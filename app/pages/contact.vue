@@ -11,7 +11,7 @@
         :success-message="content.form.successMessage"
         :error-message="content.form.errorMessage"
       />
-      <CardContact heading="Coordonnées" :email="email" :phone="phone" />
+      <CardContact heading="Coordonnées" :email="email" />
     </div>
   </div>
 </template>
@@ -21,7 +21,7 @@ import { contactPageContent } from '~/data/contactPage'
 import { homePageContent } from '~/data/homePage'
 
 const content = contactPageContent
-const { email, phone } = homePageContent.contact
+const { email } = homePageContent.contact
 
 useSeoMeta({
   title: () => `${content.title} — Objectif Sport`,

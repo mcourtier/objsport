@@ -69,7 +69,6 @@ export const homePageContent = {
   contact: {
     heading: 'Contact Objectif Sport',
     email: 'contact@objsport.fr',
-    phone: '06 81 34 05 55',
     ctaLabel: 'Nous contacter',
     ctaTo: '/contact',
   },

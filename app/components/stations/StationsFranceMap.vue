@@ -7,9 +7,8 @@
       class="stations-france-map__svg h-auto w-full max-w-lg"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Carte de France — réseau national de stations Sport-Santé"
+      aria-label="Carte de France — départements des stations Sport-Santé"
     >
-      <!-- France outline -->
       <path
         :d="FRANCE_MAP_PATH"
         fill="#3c4449"
@@ -17,7 +16,6 @@
         stroke-width="1.5"
       />
 
-      <!-- Network lines from hub to pins -->
       <g stroke="#6d777e" stroke-width="1" fill="none" opacity="0.65">
         <line
           v-for="pin in pins"
@@ -29,7 +27,6 @@
         />
       </g>
 
-      <!-- Location pins -->
       <g
         v-for="pin in pins"
         :key="pin.id"
@@ -42,7 +39,6 @@
         <circle cx="0" cy="-7" r="3.5" fill="#080a0c" />
       </g>
 
-      <!-- Center hub logo -->
       <g :transform="`translate(${hub.x}, ${hub.y})`">
         <image
           href="/logo-square.svg"
@@ -79,21 +75,34 @@
 </template>
 
 <script setup lang="ts">
+import type { Station } from '~/types/station'
+import {
+  FRANCE_DEPARTMENT_PINS,
+  departmentFromLocation,
+} from '~/utils/franceDepartmentPins'
 import { FRANCE_MAP_PATH } from './franceMapPath'
+
+const props = defineProps<{
+  stations: Station[]
+}>()
 
 const hub = { x: 268, y: 268 }
 
-/** Approximate city positions on the France SVG viewBox. */
-const pins = [
-  { id: 'lille', x: 278, y: 95 },
-  { id: 'strasbourg', x: 418, y: 168 },
-  { id: 'paris', x: 275, y: 178 },
-  { id: 'nantes', x: 148, y: 248 },
-  { id: 'lyon', x: 348, y: 298 },
-  { id: 'bordeaux', x: 178, y: 338 },
-  { id: 'toulouse', x: 232, y: 388 },
-  { id: 'marseille', x: 362, y: 418 },
-]
+const pins = computed(() => {
+  const seen = new Set<string>()
+  const result: { id: string; x: number; y: number }[] = []
+
+  for (const station of props.stations) {
+    const department = departmentFromLocation(station.location)
+    if (!department || seen.has(department)) continue
+    const point = FRANCE_DEPARTMENT_PINS[department]
+    if (!point) continue
+    seen.add(department)
+    result.push({ id: department, ...point })
+  }
+
+  return result
+})
 </script>
 
 <style scoped>

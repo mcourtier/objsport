@@ -7,9 +7,23 @@ sidebar:
   - label: Entreprise
     to: /entreprise
     icon: material-symbols:corporate-fare
+    children:
+      - label: Audit
+        to: /entreprise/audit
+      - label: Formation
+        to: /entreprise/formation
+      - label: Conception
+        to: /entreprise/conception
   - label: Club
     to: /club
     icon: material-symbols:sports-soccer
+    children:
+      - label: Monitoring
+        to: /club/monitoring
+      - label: Staffing
+        to: /club/staffing
+      - label: Événementiel
+        to: /club/evenementiel
   - label: Sportif
     to: /sportif
     icon: material-symbols:fitness-center
@@ -32,9 +46,14 @@ sidebar:
   - label: Contact
     to: /contact
     icon: material-symbols:mail-outline
+  - label: RDV
+    to: /rdv
+    icon: material-symbols:calendar-month-outline
 
 footerLegal:
   - label: Mentions légales
     to: /mentions-legales
   - label: CGU
     to: /cgu
+  - label: Confidentialité
+    to: /confidentialite

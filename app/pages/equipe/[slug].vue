@@ -58,10 +58,6 @@
         </NuxtLink>
       </div>
     </template>
-
-    <Card v-else>
-      <p class="text-neutral-400">Profil non trouvé.</p>
-    </Card>
   </div>
 </template>
 
@@ -78,6 +74,14 @@ const slug = computed(() => route.params.slug as string)
 const rdvTo = computed(() => `/rdv?membre=${slug.value}`)
 
 const { data: profile } = await useTeamProfile(slug)
+
+if (!profile.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Profil non trouvé',
+    fatal: true,
+  })
+}
 
 const bioIntro = computed(
   () => profile.value?.excerpt ?? profile.value?.description,

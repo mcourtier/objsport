@@ -24,6 +24,7 @@ export const entreprisePageContent: EntreprisePageContent = {
       subtitle: 'Stratégie & diagnostic',
       description:
         'Analyse des risques TMS, diagnostic des postes et stratégie RH Santé & Performance — conseils, modélisation et suivi KPI pour votre organisation.',
+      to: '/entreprise/audit',
     },
     {
       title: 'Programmation',
@@ -31,6 +32,7 @@ export const entreprisePageContent: EntreprisePageContent = {
       subtitle: 'Formation & coaching',
       description:
         'Formations Zéro TMS, workshops, conférences et coaching terrain — team building, monitoring digital et soins à la carte pour vos équipes.',
+      to: '/entreprise/formation',
     },
     {
       title: 'Intégration',
@@ -38,6 +40,7 @@ export const entreprisePageContent: EntreprisePageContent = {
       subtitle: 'Espaces & accompagnement',
       description:
         'Création de Corner Health, Relax et Workout — affichage, intégration de professionnels et pilotage continu pour ancrer le bien-être.',
+      to: '/entreprise/conception',
     },
   ],
   benefits: [

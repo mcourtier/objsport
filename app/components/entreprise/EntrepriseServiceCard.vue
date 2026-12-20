@@ -1,4 +1,5 @@
 <template>
+  <NuxtLink :to="service.to" class="block h-full">
   <Card class="entreprise-service-card h-full">
     <div class="flex items-center gap-4">
       <span
@@ -29,6 +30,7 @@
       {{ service.description }}
     </p>
   </Card>
+  </NuxtLink>
 </template>
 
 <script setup lang="ts">

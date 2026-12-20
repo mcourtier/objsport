@@ -45,13 +45,6 @@
       >
         {{ contact.email }}
       </a>
-      <a
-        v-if="contact.phone"
-        :href="`tel:${contact.phone.replace(/\s/g, '')}`"
-        class="text-xs text-neutral-300 transition-colors hover:text-neutral-100"
-      >
-        {{ contact.phone }}
-      </a>
     </template>
   </UFooter>
 </template>
