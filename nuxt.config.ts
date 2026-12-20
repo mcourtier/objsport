@@ -99,6 +99,7 @@ export default defineNuxtConfig({
   },
 
   site: {
+    url: 'https://www.objsport.fr',
     name: 'Objectif Sport',
     description:
       'Coaching bien-être et performance sur site en entreprise ou à domicile. Programmes pour entreprises, clubs sportifs et sportifs.',
