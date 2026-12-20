@@ -24,6 +24,18 @@
       novalidate
       @submit.prevent="onSubmit"
     >
+        <div class="hidden" aria-hidden="true">
+          <label for="contact-company">Société</label>
+          <input
+            id="contact-company"
+            v-model="company"
+            type="text"
+            name="company"
+            tabindex="-1"
+            autocomplete="off"
+          >
+        </div>
+
         <UiFormField
           id="contact-name"
           v-model="fields.name"
@@ -100,13 +112,14 @@ import {
   type ContactFormFields,
 } from '~/utils/validateContactForm'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     heading?: string
     intro?: string
     submitLabel?: string
     successMessage?: string
     errorMessage?: string
+    topic?: string
   }>(),
   {
     heading: 'Contactez-nous',
@@ -115,6 +128,7 @@ withDefaults(
       'Merci ! Votre message a bien été envoyé. Nous vous répondrons sous peu.',
     errorMessage:
       'Une erreur est survenue lors de l’envoi. Veuillez réessayer.',
+    topic: 'Contact',
   },
 )
 
@@ -126,17 +140,17 @@ const fields = reactive<ContactFormFields>({
   phone: '',
   message: '',
 })
+const company = ref('')
 
 const errors = ref<ContactFormErrors>({})
 const status = ref<FormStatus>('idle')
 const isSubmitting = computed(() => status.value === 'submitting')
 
 function clearError(field: ContactFormField) {
-  if (errors.value[field]) {
-    const next = { ...errors.value }
-    delete next[field]
-    errors.value = next
-  }
+  if (!errors.value[field]) return
+  errors.value = Object.fromEntries(
+    Object.entries(errors.value).filter(([key]) => key !== field),
+  ) as ContactFormErrors
 }
 
 async function onSubmit() {
@@ -157,6 +171,8 @@ async function onSubmit() {
         email: fields.email.trim(),
         phone: fields.phone.trim(),
         message: fields.message.trim(),
+        company: company.value.trim(),
+        topic: props.topic,
       },
     })
     status.value = 'success'

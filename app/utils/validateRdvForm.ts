@@ -39,6 +39,11 @@ export function validateRdvForm(fields: RdvFormFields): RdvFormErrors {
     errors.memberId = 'Veuillez sélectionner un praticien.'
   }
 
+  const preferredDate = fields.preferredDate.trim()
+  if (preferredDate && !/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) {
+    errors.preferredDate = 'La date doit être au format AAAA-MM-JJ.'
+  }
+
   const message = fields.message.trim()
   if (!message) {
     errors.message = 'Le message est requis.'

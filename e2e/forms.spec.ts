@@ -37,6 +37,14 @@ test('contact form confirms a valid message', async ({ page }) => {
     .getByLabel('Message')
     .fill('Message de test automatique, merci de l’ignorer.')
 
+  await page.route('**/api/contact', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true }),
+    })
+  })
+
   await page.getByRole('button', { name: 'Envoyer le message' }).click()
 
   await expect(page.getByText('Votre message a bien été envoyé')).toBeVisible()

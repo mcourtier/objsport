@@ -24,6 +24,18 @@
       novalidate
       @submit.prevent="onSubmit"
     >
+        <div class="hidden" aria-hidden="true">
+          <label for="rdv-company">Société</label>
+          <input
+            id="rdv-company"
+            v-model="company"
+            type="text"
+            name="company"
+            tabindex="-1"
+            autocomplete="off"
+          >
+        </div>
+
         <UiFormField
           id="rdv-name"
           v-model="fields.name"
@@ -87,7 +99,7 @@
           v-model="fields.preferredDate"
           name="preferredDate"
           label="Date souhaitée"
-          type="text"
+          type="date"
           autocomplete="off"
           @update:model-value="clearError('preferredDate')"
         />
@@ -165,6 +177,7 @@ const fields = reactive<RdvFormFields>({
   preferredDate: '',
   message: '',
 })
+const company = ref('')
 
 watch(
   () => props.initialMemberId,
@@ -181,11 +194,10 @@ const status = ref<FormStatus>('idle')
 const isSubmitting = computed(() => status.value === 'submitting')
 
 function clearError(field: RdvFormField) {
-  if (errors.value[field]) {
-    const next = { ...errors.value }
-    delete next[field]
-    errors.value = next
-  }
+  if (!errors.value[field]) return
+  errors.value = Object.fromEntries(
+    Object.entries(errors.value).filter(([key]) => key !== field),
+  ) as RdvFormErrors
 }
 
 async function onSubmit() {
@@ -208,6 +220,7 @@ async function onSubmit() {
         memberId: fields.memberId.trim(),
         preferredDate: fields.preferredDate.trim(),
         message: fields.message.trim(),
+        company: company.value.trim(),
       },
     })
     status.value = 'success'

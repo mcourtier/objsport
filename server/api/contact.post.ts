@@ -1,14 +1,25 @@
 import { validateContactForm } from '~/utils/validateContactForm'
+import { sendSiteEmail } from '../utils/mail'
+import { assertRateLimit } from '../utils/rateLimit'
 
 interface ContactPayload {
   name?: string
   email?: string
   phone?: string
   message?: string
+  company?: string
+  topic?: string
 }
 
 export default defineEventHandler(async (event) => {
+  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  assertRateLimit(`contact:${ip}`, 8, 15 * 60 * 1000)
+
   const body = await readBody<ContactPayload>(event)
+
+  if (body.company?.trim()) {
+    return { success: true }
+  }
 
   const fields = {
     name: body.name ?? '',
@@ -27,10 +38,18 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Email delivery (Resend, Nodemailer, etc.) — configure via runtimeConfig when ready.
-  if (import.meta.dev) {
-    console.info('[contact] New message:', fields)
-  }
+  const topic = body.topic?.trim() || 'Contact'
+  await sendSiteEmail(
+    `[Objectif Sport] ${topic} — ${fields.name.trim()}`,
+    [
+      `Sujet : ${topic}`,
+      `Nom : ${fields.name.trim()}`,
+      `E-mail : ${fields.email.trim()}`,
+      `Téléphone : ${fields.phone.trim() || '—'}`,
+      '',
+      fields.message.trim(),
+    ].join('\n'),
+  )
 
   return { success: true }
 })

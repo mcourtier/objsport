@@ -45,7 +45,7 @@ withDefaults(
     required?: boolean
     multiline?: boolean
     rows?: number
-    type?: 'text' | 'email' | 'tel'
+    type?: 'text' | 'email' | 'tel' | 'date'
     autocomplete?: string
     inputmode?: 'text' | 'email' | 'tel'
   }>(),
