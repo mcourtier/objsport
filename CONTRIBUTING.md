@@ -15,6 +15,6 @@ docs:
 
 ## Rules
 
-- Run lint before commit
-- Run tests before PR
+- Run `pnpm lint` before commit
+- Run `pnpm test:e2e` before PR
 - No any in TypeScript

@@ -1,27 +1,44 @@
 # Sitemap
 
-## ACCUEIL
-- 3 blocks : l'entreprise, le club, le sportif
-- reprendre les 2 plaquette dans /samedi-06-12
-- 1 block pour télécharger l'app mobile "EZTM"
-- option dark mode / light mode
+## Accueil
+- `/`
 
-## L'ENTREPRISE
-- Audit
-- Formation (anciennement Opération)
-- Conception
+## Entreprise
+- `/entreprise`
+- `/entreprise/audit`
+- `/entreprise/formation`
+- `/entreprise/conception`
+- `/audit`
 
-## LE CLUB
-- Monitoring
-- Evenementiel
-- Staffing	
+## Club
+- `/club`
+- `/club/monitoring`
+- `/club/staffing`
+- `/club/evenementiel`
 
-## LE SPORTIF
-- Le Gym
-- Le Lab
-- Le Studio
+## Sportif
+- `/sportif`
+- `/sportif/le-gym`
+- `/sportif/le-lab`
+- `/sportif/le-studio`
 
-## L'EQUIPE
-- 1 profil : Pierre Vespignani
+## Équipe
+- `/equipe`
+- `/equipe/[slug]`
 
-## CONTACT
+## Stations
+- `/stations`
+
+## Contact
+- `/contact`
+- `/rdv`
+
+## Légal
+- `/mentions-legales`
+- `/cgu`
+- `/confidentialite`
+
+## Admin
+- `/admin/login`
+- `/admin/membres`
+- `/admin/stations`

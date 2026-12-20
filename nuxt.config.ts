@@ -1,15 +1,26 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { sportifPillarPaths } from './app/data/sportifPage'
-import { stubRoutes } from './app/utils/siteRoutes'
 
 const prerenderedPaths = [
   '/',
   '/contact',
+  '/rdv',
+  '/audit',
+  '/stations',
   '/sportif',
   ...sportifPillarPaths,
   '/club',
+  '/club/monitoring',
+  '/club/staffing',
+  '/club/evenementiel',
   '/equipe',
-  ...Object.keys(stubRoutes),
+  '/entreprise',
+  '/entreprise/audit',
+  '/entreprise/formation',
+  '/entreprise/conception',
+  '/mentions-legales',
+  '/cgu',
+  '/confidentialite',
 ]
 
 export default defineNuxtConfig({
@@ -20,7 +31,13 @@ export default defineNuxtConfig({
     port: 3100,
   },
 
-  modules: ['@nuxt/ui', '@nuxt/content', '@nuxtjs/seo', '@nuxtjs/google-fonts'],
+  modules: [
+    '@nuxt/eslint',
+    '@nuxt/ui',
+    '@nuxt/content',
+    '@nuxtjs/seo',
+    '@nuxt/fonts',
+  ],
 
   // Avoid better-sqlite3 on Vercel (native bindings fail in serverless). Requires Node ≥ 22.5.
   content: {
@@ -44,19 +61,22 @@ export default defineNuxtConfig({
   },
 
   devtools: { enabled: true },
-  compatibilityDate: '2024-04-03',
+  compatibilityDate: '2026-06-22',
 
   css: ['~/assets/css/main.css'],
 
-  googleFonts: {
-    families: {
-      Raleway: {
-        wght: [600, 700, 800],
-        ital: [600, 700, 800],
+  fonts: {
+    families: [
+      {
+        name: 'Raleway',
+        weights: [600, 700, 800],
+        styles: ['normal', 'italic'],
       },
-      'Source+Sans+3': [400, 500, 600],
-    },
-    display: 'swap',
+      {
+        name: 'Source Sans 3',
+        weights: [400, 500, 600],
+      },
+    ],
   },
 
   app: {
@@ -89,11 +109,23 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     supabaseServiceRoleKey: '',
+    resendApiKey: '',
+    mailFrom: '',
     public: {
       copyrightYear: 2026,
       supabaseUrl: '',
       supabaseAnonKey: '',
     },
+  },
+
+  robots: {
+    // Keep X-Robots-Tag off routeRules so the sitemap can list URLs while indexable is false.
+    header: false,
+  },
+
+  sitemap: {
+    exclude: ['/admin', '/admin/**'],
+    sources: ['/api/__sitemap__/urls'],
   },
 
   routeRules: {

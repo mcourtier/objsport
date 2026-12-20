@@ -1,75 +1,42 @@
-# Nuxt Content Starter
+# Objectif Sport
 
-Look at the [Nuxt Content documentation](https://content.nuxt.com) to learn more.
+Site vitrine Nuxt 4 pour Objectif Sport.
 
 ## Setup
 
-Make sure to install dependencies:
-
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+cp .env.example .env
 ```
 
-## Development Server
+Renseigner Supabase, Resend et l’expéditeur e-mail dans `.env`.
 
-Start the development server on `http://localhost:3100`:
+Créer les comptes admin dans Supabase Auth. Désactiver les inscriptions publiques.
+
+## Dev
 
 ```bash
-# npm
-npm run dev
-
-# pnpm
 pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+Le serveur écoute `http://localhost:3100`.
 
-Build the application for production:
+- Site public : `/`
+- Admin : `/admin/login`
+
+## Scripts
 
 ```bash
-# npm
-npm run build
-
-# pnpm
+pnpm lint
+pnpm typecheck
 pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
+pnpm test:e2e
 ```
 
-Locally preview production build:
+La CI GitHub lance lint, typecheck, build et Playwright. Les secrets `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_ANON_KEY` et `NUXT_SUPABASE_SERVICE_ROLE_KEY` doivent être définis sur le dépôt.
 
-```bash
-# npm
-npm run preview
+## Données
 
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+- Équipe et stations : Supabase (`team_members`, `stations`)
+- Admin : CRUD via `/api/admin/**` après connexion
+- Contact et RDV : Resend vers `contact@objsport.fr`
