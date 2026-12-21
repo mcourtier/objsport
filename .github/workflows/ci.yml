@@ -18,6 +18,7 @@ jobs:
           node-version: 22.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec nuxt prepare
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
@@ -38,5 +39,10 @@ jobs:
           node-version: 22.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Require Supabase secrets
+        run: |
+          test -n "$NUXT_PUBLIC_SUPABASE_URL"
+          test -n "$NUXT_PUBLIC_SUPABASE_ANON_KEY"
+          test -n "$NUXT_SUPABASE_SERVICE_ROLE_KEY"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
