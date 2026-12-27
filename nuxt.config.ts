@@ -56,7 +56,7 @@ export default defineNuxtConfig({
 
   icon: {
     serverBundle: {
-      collections: ['material-symbols'],
+      collections: ['material-symbols', 'material-symbols-light'],
     },
   },
 
