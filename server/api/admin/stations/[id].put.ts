@@ -1,46 +1,26 @@
 import { useSupabaseService } from '../../../utils/supabase'
 import { mapStation, type StationRow } from '../../../utils/stations'
-
-interface StationPayload {
-  name?: string
-  location?: string
-  description?: string
-  image?: string
-  imageAlt?: string
-  website?: string
-}
+import {
+  assertSafeId,
+  parseStationPayload,
+  type StationPayload,
+} from '../../../utils/adminPayload'
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id')
-  if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'Identifiant requis' })
-  }
-
+  const id = assertSafeId(getRouterParam(event, 'id'))
   const body = await readBody<StationPayload>(event)
-  const name = body.name?.trim() ?? ''
-  const location = body.location?.trim() ?? ''
-  const description = body.description?.trim() ?? ''
-  const image = body.image?.trim() ?? ''
-  const imageAlt = body.imageAlt?.trim() ?? ''
-  const website = body.website?.trim() ?? ''
-
-  if (!name || !location || !description || !image || !imageAlt || !website) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Tous les champs station sont requis',
-    })
-  }
+  const station = parseStationPayload(body)
 
   const supabase = useSupabaseService()
   const { data, error } = await supabase
     .from('stations')
     .update({
-      name,
-      location,
-      description,
-      image,
-      image_alt: imageAlt,
-      website,
+      name: station.name,
+      location: station.location,
+      description: station.description,
+      image: station.image,
+      image_alt: station.imageAlt,
+      website: station.website,
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)
@@ -50,7 +30,10 @@ export default defineEventHandler(async (event) => {
     .maybeSingle()
 
   if (error) {
-    throw createError({ statusCode: 502, statusMessage: error.message })
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Impossible de mettre à jour la station.',
+    })
   }
 
   if (!data) {

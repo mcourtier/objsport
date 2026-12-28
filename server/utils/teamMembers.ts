@@ -49,7 +49,7 @@ export async function fetchTeamMembers(): Promise<TeamProfile[]> {
   if (error) {
     throw createError({
       statusCode: 502,
-      statusMessage: `Impossible de charger l’équipe : ${error.message}`,
+      statusMessage: 'Impossible de charger l’équipe.',
     })
   }
 
@@ -59,6 +59,10 @@ export async function fetchTeamMembers(): Promise<TeamProfile[]> {
 export async function fetchTeamMemberBySlug(
   slug: string,
 ): Promise<TeamProfile | null> {
+  if (!slug || slug.length > 120 || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+    return null
+  }
+
   const supabase = useSupabaseAnon()
   const { data, error } = await supabase
     .from('team_members')
@@ -69,7 +73,7 @@ export async function fetchTeamMemberBySlug(
   if (error) {
     throw createError({
       statusCode: 502,
-      statusMessage: `Impossible de charger le profil : ${error.message}`,
+      statusMessage: 'Impossible de charger le profil.',
     })
   }
 

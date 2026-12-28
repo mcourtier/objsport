@@ -1,6 +1,9 @@
 import { validateContactForm } from '~/utils/validateContactForm'
 import { sendSiteEmail } from '../utils/mail'
 import { assertRateLimit } from '../utils/rateLimit'
+import { getClientIp } from '../utils/clientIp'
+
+const ALLOWED_TOPICS = new Set(['Contact', 'Demande d’audit'])
 
 interface ContactPayload {
   name?: string
@@ -12,8 +15,7 @@ interface ContactPayload {
 }
 
 export default defineEventHandler(async (event) => {
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-  assertRateLimit(`contact:${ip}`, 8, 15 * 60 * 1000)
+  await assertRateLimit(`contact:${getClientIp(event)}`, 8, 15 * 60 * 1000)
 
   const body = await readBody<ContactPayload>(event)
 
@@ -39,6 +41,13 @@ export default defineEventHandler(async (event) => {
   }
 
   const topic = body.topic?.trim() || 'Contact'
+  if (!ALLOWED_TOPICS.has(topic)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Sujet invalide',
+    })
+  }
+
   await sendSiteEmail(
     `[Objectif Sport] ${topic} — ${fields.name.trim()}`,
     [

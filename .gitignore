@@ -31,3 +31,6 @@ logs
 
 # Vercel / local build artifacts
 .vercel
+
+# Supabase CLI local state
+/supabase/.temp

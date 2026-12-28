@@ -1,34 +1,17 @@
 import { useSupabaseService } from '../../utils/supabase'
 import { slugify } from '../../utils/slug'
 import { mapStation, type StationRow } from '../../utils/stations'
-
-interface StationPayload {
-  name?: string
-  location?: string
-  description?: string
-  image?: string
-  imageAlt?: string
-  website?: string
-}
+import {
+  parseStationPayload,
+  type StationPayload,
+} from '../../utils/adminPayload'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<StationPayload>(event)
-  const name = body.name?.trim() ?? ''
-  const location = body.location?.trim() ?? ''
-  const description = body.description?.trim() ?? ''
-  const image = body.image?.trim() ?? ''
-  const imageAlt = body.imageAlt?.trim() ?? ''
-  const website = body.website?.trim() ?? ''
-
-  if (!name || !location || !description || !image || !imageAlt || !website) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Tous les champs station sont requis',
-    })
-  }
+  const station = parseStationPayload(body)
 
   const supabase = useSupabaseService()
-  const baseId = slugify(name) || crypto.randomUUID()
+  const baseId = slugify(station.name) || crypto.randomUUID()
   const { data: existing } = await supabase
     .from('stations')
     .select('id')
@@ -47,12 +30,12 @@ export default defineEventHandler(async (event) => {
     .from('stations')
     .insert({
       id,
-      name,
-      location,
-      description,
-      image,
-      image_alt: imageAlt,
-      website,
+      name: station.name,
+      location: station.location,
+      description: station.description,
+      image: station.image,
+      image_alt: station.imageAlt,
+      website: station.website,
       sort_order: ((last?.sort_order as number | undefined) ?? 0) + 1,
     })
     .select(
@@ -61,7 +44,10 @@ export default defineEventHandler(async (event) => {
     .single()
 
   if (error) {
-    throw createError({ statusCode: 502, statusMessage: error.message })
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Impossible d’enregistrer la station.',
+    })
   }
 
   return mapStation(data as StationRow)

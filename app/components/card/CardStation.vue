@@ -1,7 +1,7 @@
 <template>
   <!-- CardStation -->
   <a
-    :href="station.website"
+    :href="safeHttpUrl(station.website)"
     class="card-station group"
     target="_blank"
     rel="noopener noreferrer"
@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import type { Station } from '~/types/station'
+import { safeHttpUrl } from '~/utils/safeUrl'
 
 const props = defineProps<{
   station: Station

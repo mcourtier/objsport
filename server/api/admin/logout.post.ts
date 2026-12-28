@@ -1,6 +1,6 @@
-import { clearAdminSession } from '../../utils/adminAuth'
+import { revokeAdminSession } from '../../utils/adminAuth'
 
-export default defineEventHandler((event) => {
-  clearAdminSession(event)
+export default defineEventHandler(async (event) => {
+  await revokeAdminSession(event)
   return { success: true }
 })

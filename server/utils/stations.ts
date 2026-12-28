@@ -37,7 +37,7 @@ export async function fetchStations(): Promise<Station[]> {
   if (error) {
     throw createError({
       statusCode: 502,
-      statusMessage: `Impossible de charger les stations : ${error.message}`,
+      statusMessage: 'Impossible de charger les stations.',
     })
   }
 

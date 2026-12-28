@@ -2,10 +2,10 @@ import { fetchTeamMemberBySlug } from '../../utils/teamMembers'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
-  if (!slug) {
+  if (!slug || slug.length > 120 || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Slug requis',
+      statusMessage: 'Slug invalide',
     })
   }
 

@@ -9,9 +9,10 @@ pnpm install
 cp .env.example .env
 ```
 
-Renseigner Supabase, Resend et l’expéditeur e-mail dans `.env`.
+Renseigner Supabase, Resend, l’expéditeur e-mail et `NUXT_ADMIN_EMAILS` dans `.env`.
 
 Créer les comptes admin dans Supabase Auth. Désactiver les inscriptions publiques.
+Un compte authentifié n’accède à l’admin que s’il figure dans `NUXT_ADMIN_EMAILS` ou s’il a `app_metadata.admin = true`.
 
 ## Dev
 
