@@ -2,6 +2,7 @@ import { validateRdvForm } from '~/utils/validateRdvForm'
 import { fetchTeamMemberBySlug } from '../utils/teamMembers'
 import { sendSiteEmail } from '../utils/mail'
 import { assertRateLimit } from '../utils/rateLimit'
+import { getClientIp } from '../utils/clientIp'
 
 interface RdvPayload {
   name?: string
@@ -14,8 +15,7 @@ interface RdvPayload {
 }
 
 export default defineEventHandler(async (event) => {
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-  assertRateLimit(`rdv:${ip}`, 8, 15 * 60 * 1000)
+  await assertRateLimit(`rdv:${getClientIp(event)}`, 8, 15 * 60 * 1000)
 
   const body = await readBody<RdvPayload>(event)
 

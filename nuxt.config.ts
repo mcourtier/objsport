@@ -60,7 +60,7 @@ export default defineNuxtConfig({
     },
   },
 
-  devtools: { enabled: true },
+  devtools: { enabled: process.env.NODE_ENV === 'development' },
   compatibilityDate: '2026-06-22',
 
   css: ['~/assets/css/main.css'],
@@ -112,6 +112,7 @@ export default defineNuxtConfig({
     supabaseServiceRoleKey: '',
     resendApiKey: '',
     mailFrom: '',
+    adminEmails: '',
     public: {
       copyrightYear: 2026,
       supabaseUrl: '',
@@ -130,6 +131,17 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    // Middleware headers never reach prerendered HTML in production.
+    '/**': {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'X-Permitted-Cross-Domain-Policies': 'none',
+        'Cross-Origin-Opener-Policy': 'same-origin',
+      },
+    },
     ...Object.fromEntries(
       prerenderedPaths.map((path) => [path, { prerender: true }]),
     ),

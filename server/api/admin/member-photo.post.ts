@@ -1,4 +1,10 @@
 import { TEAM_PHOTOS_BUCKET, useSupabaseService } from '../../utils/supabase'
+import {
+  detectImageMime,
+  isSafeStorageObjectPath,
+} from '../../utils/safeUrl'
+import { assertRateLimit } from '../../utils/rateLimit'
+import { getClientIp } from '../../utils/clientIp'
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const MAX_BYTES = 5 * 1024 * 1024
@@ -13,10 +19,13 @@ function extractStoragePath(publicUrl: string, bucket: string): string | null {
   const marker = `/object/public/${bucket}/`
   const index = publicUrl.indexOf(marker)
   if (index === -1) return null
-  return decodeURIComponent(publicUrl.slice(index + marker.length))
+  const path = decodeURIComponent(publicUrl.slice(index + marker.length))
+  return isSafeStorageObjectPath(path) ? path : null
 }
 
 export default defineEventHandler(async (event) => {
+  await assertRateLimit(`member-photo:${getClientIp(event)}`, 20, 15 * 60 * 1000)
+
   const formData = await readMultipartFormData(event)
   if (!formData?.length) {
     throw createError({
@@ -50,7 +59,15 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const ext = EXT_BY_TYPE[filePart.type] ?? 'jpg'
+  const detectedType = detectImageMime(filePart.data)
+  if (!detectedType || detectedType !== filePart.type) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Le contenu du fichier ne correspond pas à une image autorisée',
+    })
+  }
+
+  const ext = EXT_BY_TYPE[detectedType] ?? 'jpg'
   const memberId = memberIdPart?.data?.toString('utf8').trim()
   const prefix =
     memberId && /^[a-zA-Z0-9_-]+$/.test(memberId)
@@ -62,14 +79,14 @@ export default defineEventHandler(async (event) => {
   const { error: uploadError } = await supabase.storage
     .from(TEAM_PHOTOS_BUCKET)
     .upload(path, filePart.data, {
-      contentType: filePart.type,
+      contentType: detectedType,
       upsert: false,
     })
 
   if (uploadError) {
     throw createError({
       statusCode: 502,
-      statusMessage: `Échec de l’upload : ${uploadError.message}`,
+      statusMessage: 'Échec de l’upload de la photo.',
     })
   }
 

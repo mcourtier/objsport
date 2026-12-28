@@ -1,10 +1,8 @@
 import { useSupabaseService } from '../../../utils/supabase'
+import { assertSafeId } from '../../../utils/adminPayload'
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id')
-  if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'Identifiant requis' })
-  }
+  const id = assertSafeId(getRouterParam(event, 'id'))
 
   const supabase = useSupabaseService()
   const { count, error: countError } = await supabase
@@ -13,7 +11,10 @@ export default defineEventHandler(async (event) => {
     .eq('station_id', id)
 
   if (countError) {
-    throw createError({ statusCode: 502, statusMessage: countError.message })
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Impossible de vérifier les membres associés.',
+    })
   }
 
   if ((count ?? 0) > 0) {
@@ -25,7 +26,10 @@ export default defineEventHandler(async (event) => {
 
   const { error } = await supabase.from('stations').delete().eq('id', id)
   if (error) {
-    throw createError({ statusCode: 502, statusMessage: error.message })
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Impossible de supprimer la station.',
+    })
   }
 
   return { success: true }

@@ -17,6 +17,22 @@ function cookieBase() {
   }
 }
 
+function adminEmailAllowlist(): string[] {
+  return (useRuntimeConfig().adminEmails ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+}
+
+export function isAuthorizedAdmin(user: User): boolean {
+  if (user.app_metadata?.admin === true || user.app_metadata?.role === 'admin') {
+    return true
+  }
+  const email = user.email?.trim().toLowerCase()
+  if (!email) return false
+  return adminEmailAllowlist().includes(email)
+}
+
 export function setAdminSession(
   event: H3Event,
   accessToken: string,
@@ -35,6 +51,24 @@ export function setAdminSession(
 export function clearAdminSession(event: H3Event) {
   deleteCookie(event, ADMIN_ACCESS_COOKIE, cookieBase())
   deleteCookie(event, ADMIN_REFRESH_COOKIE, cookieBase())
+}
+
+export async function revokeAdminSession(event: H3Event) {
+  const accessToken = getCookie(event, ADMIN_ACCESS_COOKIE) ?? ''
+  const refreshToken = getCookie(event, ADMIN_REFRESH_COOKIE)
+  if (refreshToken) {
+    try {
+      const supabase = useSupabaseAnon()
+      await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      })
+      await supabase.auth.signOut()
+    } catch {
+      // Cookie clearing still happens if the identity provider is unreachable.
+    }
+  }
+  clearAdminSession(event)
 }
 
 async function userFromAccessToken(accessToken: string): Promise<User | null> {
@@ -81,6 +115,13 @@ export async function requireAdminUser(event: H3Event): Promise<User> {
     throw createError({
       statusCode: 401,
       statusMessage: 'Authentification requise',
+    })
+  }
+  if (!isAuthorizedAdmin(user)) {
+    clearAdminSession(event)
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Accès administrateur requis',
     })
   }
   return user

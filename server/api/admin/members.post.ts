@@ -1,37 +1,12 @@
 import { useSupabaseService } from '../../utils/supabase'
-import { slugify } from '../../utils/slug'
-
-interface MemberPayload {
-  name?: string
-  slug?: string
-  role?: string
-  photo?: string
-  email?: string
-  phone?: string
-  region?: string
-  stationId?: string
-  biography?: string
-  excerpt?: string
-  title?: string
-  description?: string
-}
+import { parseMemberPayload, type MemberPayload } from '../../utils/adminPayload'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<MemberPayload>(event)
-  const name = body.name?.trim() ?? ''
-  const role = body.role?.trim() ?? ''
-  const region = body.region?.trim() ?? ''
-  const stationId = body.stationId?.trim() ?? ''
-
-  if (!name || !role || !region || !stationId) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Nom, rôle, région et station sont requis',
-    })
-  }
+  const member = parseMemberPayload(body)
 
   const supabase = useSupabaseService()
-  const slug = slugify(body.slug?.trim() || name) || crypto.randomUUID()
+  const slug = member.slug || crypto.randomUUID()
   const id = `member-${crypto.randomUUID().slice(0, 8)}`
 
   const { data: last } = await supabase
@@ -42,26 +17,24 @@ export default defineEventHandler(async (event) => {
     .maybeSingle()
 
   const sortOrder = ((last?.sort_order as number | undefined) ?? 0) + 1
-  const excerpt = body.excerpt?.trim() ?? ''
-  const biography = body.biography ?? ''
 
   const { data, error } = await supabase
     .from('team_members')
     .insert({
       id,
-      name,
+      name: member.name,
       slug,
-      role,
-      photo: body.photo ?? '',
-      email: body.email?.trim() || null,
-      phone: body.phone?.trim() || null,
-      region,
-      station_id: stationId,
+      role: member.role,
+      photo: member.photo,
+      email: member.email,
+      phone: member.phone,
+      region: member.region,
+      station_id: member.stationId,
       sort_order: sortOrder,
-      excerpt,
-      title: body.title?.trim() || `${name} — Objectif Sport`,
-      description: body.description?.trim() || excerpt || role,
-      biography,
+      excerpt: member.excerpt,
+      title: member.title || `${member.name} — Objectif Sport`,
+      description: member.description || member.excerpt || member.role,
+      biography: member.biography,
     })
     .select(
       'id, name, slug, role, photo, email, phone, region, station_id, sort_order, excerpt, title, description, biography',
@@ -71,7 +44,7 @@ export default defineEventHandler(async (event) => {
   if (error) {
     throw createError({
       statusCode: 502,
-      statusMessage: error.message,
+      statusMessage: 'Impossible d’enregistrer le membre.',
     })
   }
 

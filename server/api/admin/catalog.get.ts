@@ -23,14 +23,14 @@ export default defineEventHandler(async () => {
   if (stationsResult.error) {
     throw createError({
       statusCode: 502,
-      statusMessage: stationsResult.error.message,
+      statusMessage: 'Impossible de charger les stations.',
     })
   }
 
   if (membersResult.error) {
     throw createError({
       statusCode: 502,
-      statusMessage: membersResult.error.message,
+      statusMessage: 'Impossible de charger les membres.',
     })
   }
 

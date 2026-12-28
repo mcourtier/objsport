@@ -1,40 +1,18 @@
 import { useSupabaseAnon } from '../../utils/supabase'
-import { setAdminSession } from '../../utils/adminAuth'
+import {
+  isAuthorizedAdmin,
+  setAdminSession,
+} from '../../utils/adminAuth'
+import { assertRateLimit } from '../../utils/rateLimit'
+import { getClientIp } from '../../utils/clientIp'
 
 interface LoginPayload {
   email?: string
   password?: string
 }
 
-const attempts = new Map<string, { count: number; resetAt: number }>()
-const WINDOW_MS = 15 * 60 * 1000
-const MAX_ATTEMPTS = 10
-
-function clientKey(event: Parameters<typeof getRequestIP>[0]) {
-  return getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-}
-
-function assertNotRateLimited(event: Parameters<typeof getRequestIP>[0]) {
-  const key = clientKey(event)
-  const now = Date.now()
-  const current = attempts.get(key)
-
-  if (!current || current.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + WINDOW_MS })
-    return
-  }
-
-  current.count += 1
-  if (current.count > MAX_ATTEMPTS) {
-    throw createError({
-      statusCode: 429,
-      statusMessage: 'Trop de tentatives. Réessayez plus tard.',
-    })
-  }
-}
-
 export default defineEventHandler(async (event) => {
-  assertNotRateLimited(event)
+  await assertRateLimit(`login:${getClientIp(event)}`, 10, 15 * 60 * 1000)
 
   const body = await readBody<LoginPayload>(event)
   const email = body.email?.trim() ?? ''
@@ -47,13 +25,20 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  if (email.length > 254 || password.length > 200) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Identifiants invalides',
+    })
+  }
+
   const supabase = useSupabaseAnon()
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   })
 
-  if (error || !data.session || !data.user) {
+  if (error || !data.session || !data.user || !isAuthorizedAdmin(data.user)) {
     throw createError({
       statusCode: 401,
       statusMessage: 'Identifiants invalides',
